@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulting Thought Leadership Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #333; line-height: 1.6; }
+        .header { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 2rem; text-align: center; }
+        .header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+        .header p { opacity: 0.8; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); text-align: center; }
+        .stat-card .number { font-size: 2.5rem; font-weight: 700; color: #1a1a2e; }
+        .stat-card .label { color: #666; font-size: 0.9rem; margin-top: 0.5rem; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .chart-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+        .chart-card h3 { margin-bottom: 1rem; color: #1a1a2e; font-size: 1.1rem; }
+        .filters { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+        .filters label { font-weight: 600; color: #1a1a2e; }
+        .filters select, .filters input { padding: 0.5rem 1rem; border: 1px solid #ddd; border-radius: 6px; font-size: 0.9rem; min-width: 150px; }
+        .table-container { background: white; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); overflow: hidden; }
+        .table-header { padding: 1.5rem; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; }
+        .table-header h3 { color: #1a1a2e; }
+        .export-btn { background: #1a1a2e; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; }
+        .export-btn:hover { background: #16213e; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #eee; }
+        th { background: #f8f9fa; font-weight: 600; color: #1a1a2e; position: sticky; top: 0; }
+        tr:hover { background: #f8f9fa; }
+        .brand-tag { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 500; white-space: nowrap; }
+        .brand-mckinsey { background: #00a0dc22; color: #00a0dc; }
+        .brand-bain { background: #cc000022; color: #cc0000; }
+        .brand-bcg { background: #00853622; color: #008536; }
+        .brand-strategy { background: #dc690022; color: #dc6900; }
+        .brand-pwc { background: #dc690022; color: #dc6900; }
+        .brand-ey { background: #ffe60022; color: #9a8700; }
+        .brand-eyparthe { background: #ffe60022; color: #9a8700; }
+        .brand-deloitte { background: #86bc2522; color: #86bc25; }
+        .brand-oliver { background: #00205b22; color: #00205b; }
+        .brand-roland { background: #00305522; color: #003055; }
+        .type-tag { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; background: #e9ecef; color: #495057; }
+        a { color: #0066cc; text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        .table-scroll { max-height: 600px; overflow-y: auto; }
+        .medium-badge { display: inline-block; padding: 0.15rem 0.4rem; border-radius: 3px; font-size: 0.65rem; margin-left: 0.25rem; }
+        .medium-audio { background: #9c27b022; color: #9c27b0; }
+        .medium-video { background: #f4433622; color: #f44336; }
+        .medium-interactive { background: #2196f322; color: #2196f3; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Consulting Thought Leadership Dashboard</h1>
+        <p>Benchmarking publications from 11 major consulting firms (2024-2026) | 170 articles tracked</p>
+    </div>
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat-card"><div class="number" id="total-articles">170</div><div class="label">Total Articles</div></div>
+            <div class="stat-card"><div class="number">11</div><div class="label">Consulting Firms</div></div>
+            <div class="stat-card"><div class="number">12</div><div class="label">Content Types</div></div>
+            <div class="stat-card"><div class="number">20+</div><div class="label">Industries</div></div>
+            <div class="stat-card"><div class="number">5</div><div class="label">Podcast Series</div></div>
+        </div>
+        <div class="charts-grid">
+            <div class="chart-card"><h3>Articles by Brand</h3><canvas id="brandChart"></canvas></div>
+            <div class="chart-card"><h3>Articles by Type</h3><canvas id="typeChart"></canvas></div>
+            <div class="chart-card"><h3>Top Industries Covered</h3><canvas id="industryChart"></canvas></div>
+            <div class="chart-card"><h3>Content Medium</h3><canvas id="mediumChart"></canvas></div>
+        </div>
+        <div class="filters">
+            <label>Filter:</label>
+            <select id="brandFilter"><option value="">All Brands</option></select>
+            <select id="typeFilter"><option value="">All Types</option></select>
+            <select id="industryFilter"><option value="">All Industries</option></select>
+            <input type="text" id="searchInput" placeholder="Search articles...">
+        </div>
+        <div class="table-container">
+            <div class="table-header"><h3>All Articles</h3><button class="export-btn" onclick="exportCSV()">Export CSV</button></div>
+            <div class="table-scroll">
+                <table id="articlesTable"><thead><tr><th>Brand</th><th>Article Name</th><th>Type</th><th>Medium</th><th>Industry</th><th>Date</th><th>Link</th></tr></thead><tbody id="tableBody"></tbody></table>
+            </div>
+        </div>
+    </div>
+    <script>
+const data = [
+{brand:"McKinsey",name:"A year of bold moves: Best of 2025",type:"Year in Review",medium:"Text",topic:"Strategy",industry:"Cross-industry",date:"2025",link:"https://www.mckinsey.com/featured-insights/year-in-review"},
+{brand:"McKinsey",name:"2025 year in charts",type:"Data Visualization",medium:"Interactive",topic:"AI/Geopolitics",industry:"Cross-industry",date:"Dec 2025",link:"https://www.mckinsey.com/featured-insights/year-in-review/year-in-charts"},
+{brand:"McKinsey",name:"AI shifts from novelty to necessity",type:"Point of View",medium:"Text",topic:"AI",industry:"Technology",date:"Sep 2025",link:"https://www.mckinsey.com/featured-insights/week-in-charts/ai-shifts-from-novelty-to-necessity"},
+{brand:"McKinsey",name:"Tech bounces back in 2024",type:"Point of View",medium:"Text",topic:"Technology",industry:"Technology",date:"Sep 2025",link:"https://www.mckinsey.com/featured-insights/week-in-charts/tech-bounces-back-in-2024"},
+{brand:"McKinsey",name:"13 tech trends that matter",type:"Webinar",medium:"Video",topic:"Technology/AI",industry:"Cross-industry",date:"2025",link:"https://www.mckinsey.com/featured-insights/mckinsey-live/webinars/the-future-of-business-13-tech-trends-that-matter"},
+{brand:"McKinsey",name:"Women in the Workplace 2025",type:"Research Report",medium:"Text",topic:"Diversity",industry:"Cross-industry",date:"Dec 2025",link:"https://www.mckinsey.com/featured-insights/diversity-and-inclusion/women-in-the-workplace"},
+{brand:"McKinsey",name:"Why M&A matters in 2025",type:"Webinar",medium:"Video",topic:"M&A",industry:"Cross-industry",date:"2025",link:"https://www.mckinsey.com/featured-insights/mckinsey-live/webinars/why-m-and-a-matters-in-2025-what-ceos-should-know"},
+{brand:"McKinsey",name:"Best 2024 insights",type:"Year in Review",medium:"Text",topic:"Strategy",industry:"Cross-industry",date:"2024",link:"https://www.mckinsey.com/featured-insights/2024-year-in-review"},
+{brand:"McKinsey",name:"Latest travel trends",type:"Explainer",medium:"Text",topic:"Travel",industry:"Travel",date:"Jun 2024",link:"https://www.mckinsey.com/featured-insights/mckinsey-explainers/what-is-the-future-of-travel"},
+{brand:"McKinsey",name:"Future of Work Hub",type:"Research Hub",medium:"Text",topic:"Future of Work",industry:"Cross-industry",date:"Ongoing",link:"https://www.mckinsey.com/featured-insights/future-of-work"},
+{brand:"McKinsey",name:"McKinsey Quarterly Vol. 60 No.4",type:"Quarterly Journal",medium:"Text/PDF",topic:"Technology",industry:"Cross-industry",date:"Q4 2024",link:"https://www.mckinsey.com/quarterly/digital/2024-4"},
+{brand:"McKinsey",name:"McKinsey Quarterly Vol. 61 No.1",type:"Quarterly Journal",medium:"Text/PDF",topic:"Leadership",industry:"Cross-industry",date:"Q1 2025",link:"https://www.mckinsey.com/quarterly/digital/2025-1"},
+{brand:"McKinsey",name:"Global Payments Report 2025",type:"Research Report",medium:"Text",topic:"Payments",industry:"Financial Services",date:"2025",link:"https://www.mckinsey.com/industries/financial-services/our-insights/global-payments-report"},
+{brand:"McKinsey",name:"Global Insurance Report 2025",type:"Research Report",medium:"Text",topic:"Insurance",industry:"Financial Services",date:"2025",link:"https://www.mckinsey.com/industries/financial-services/our-insights/global-insurance-report"},
+{brand:"McKinsey",name:"Global Farmer Insights 2024",type:"Survey/Research",medium:"Text",topic:"Agriculture",industry:"Agriculture",date:"2024",link:"https://www.mckinsey.com/industries/agriculture/our-insights/global-farmer-insights-2024"},
+{brand:"McKinsey",name:"Corporate & Investment Banking 2026",type:"Research Report",medium:"Text",topic:"Banking",industry:"Financial Services",date:"2025",link:"https://www.mckinsey.com/industries/financial-services/our-insights/cib-in-an-era-of-volatility-ai-and-nonbank-challengers"},
+{brand:"McKinsey",name:"Global Materials Perspective 2025",type:"Research Report",medium:"Text",topic:"Materials",industry:"Energy & Materials",date:"2025",link:"https://www.mckinsey.com/industries/energy-and-materials/our-insights/global-materials-perspective"},
+{brand:"McKinsey",name:"Global Energy Perspective 2025",type:"Research Report",medium:"Text",topic:"Energy",industry:"Energy",date:"2025",link:"https://www.mckinsey.com/industries/energy-and-materials/our-insights/global-energy-perspective"},
+{brand:"McKinsey",name:"State of Fashion 2024",type:"Research Report",medium:"Text",topic:"Fashion",industry:"Retail",date:"2024",link:"https://www.mckinsey.com/industries/retail/our-insights/state-of-fashion-2024"},
+{brand:"McKinsey",name:"Holiday Shopping 2025 Trends",type:"Research Report",medium:"Text",topic:"Consumer",industry:"Retail",date:"2025",link:"https://www.mckinsey.com/industries/retail/our-insights/holiday-shopping-trends"},
+{brand:"McKinsey",name:"Technology Trends Outlook 2025",type:"Research Report",medium:"Text",topic:"Technology",industry:"Technology",date:"Jul 2025",link:"https://www.mckinsey.com/capabilities/mckinsey-digital/our-insights/the-top-trends-in-tech"},
+{brand:"McKinsey",name:"State of AI 2024",type:"Survey/Research",medium:"Text",topic:"AI",industry:"Technology",date:"May 2024",link:"https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai-2024"},
+{brand:"McKinsey",name:"Global Economics Intelligence",type:"Research Report",medium:"Text",topic:"Economics",industry:"Cross-industry",date:"Monthly",link:"https://www.mckinsey.com/capabilities/strategy-and-corporate-finance/our-insights/global-economics-intelligence"},
+{brand:"McKinsey",name:"Top M&A Trends 2025",type:"Research Report",medium:"Text",topic:"M&A",industry:"Cross-industry",date:"Feb 2025",link:"https://www.mckinsey.com/capabilities/m-and-a/our-insights/top-m-and-a-trends"},
+{brand:"McKinsey",name:"MGI: Next Big Arenas of Competition",type:"Research Report",medium:"Text",topic:"Growth",industry:"Cross-industry",date:"Oct 2024",link:"https://www.mckinsey.com/mgi/our-research/mckinsey-global-institute-2024-in-charts"},
+{brand:"McKinsey",name:"MGI: 2025 in Charts",type:"Data Visualization",medium:"Interactive",topic:"Global Economy",industry:"Cross-industry",date:"2025",link:"https://www.mckinsey.com/mgi/our-research/mckinsey-global-institute-2025-in-charts"},
+{brand:"McKinsey",name:"The McKinsey Podcast",type:"Podcast Series",medium:"Audio",topic:"Various",industry:"Cross-industry",date:"Ongoing",link:"https://www.mckinsey.com/featured-insights/mckinsey-podcast"},
+{brand:"McKinsey",name:"Inside the Strategy Room",type:"Podcast Series",medium:"Audio",topic:"Strategy",industry:"Cross-industry",date:"Ongoing",link:"https://www.mckinsey.com/capabilities/strategy-and-corporate-finance/our-insights/inside-the-strategy-room-podcast"},
+{brand:"McKinsey",name:"Consumer and Retail Podcast",type:"Podcast Series",medium:"Audio",topic:"Consumer",industry:"Retail",date:"Ongoing",link:"https://www.mckinsey.com/featured-insights/mckinsey-on-consumer-and-retail-podcast"},
+{brand:"Bain",name:"M&A 2024: Dealmakers Adapt",type:"Research Report",medium:"Text",topic:"M&A",industry:"Cross-industry",date:"2025",link:"https://www.bain.com/insights/looking-back-m-and-a-report-2025/"},
+{brand:"Bain",name:"Looking Ahead to 2025: M&A",type:"Research Report",medium:"Text",topic:"M&A",industry:"Cross-industry",date:"2025",link:"https://www.bain.com/insights/looking-ahead-m-and-a-report-2025/"},
+{brand:"Bain",name:"Next Decade of Air Travel",type:"Research Report",medium:"Text",topic:"Aviation",industry:"Travel",date:"2025",link:"https://www.bain.com/insights/navigating-the-next-decade-of-air-travel/"},
+{brand:"Bain",name:"Technology Report 2025",type:"Annual Report",medium:"Text",topic:"Technology",industry:"Technology",date:"2025",link:"https://www.bain.com/insights/topics/technology-report/"},
+{brand:"Bain",name:"e-Conomy SEA 2025",type:"Research Report",medium:"Text",topic:"Digital Economy",industry:"Technology",date:"2025",link:"https://www.bain.com/insights/e-conomy-sea-2025/"},
+{brand:"Bain",name:"M&A Aerospace & Defense 2024",type:"Research Report",medium:"Text",topic:"M&A",industry:"Aerospace",date:"2024",link:"https://www.bain.com/insights/aereospace-and-defense-m-and-a-report-2024/"},
+{brand:"Bain",name:"Agentic AI Transformation",type:"Research Report",medium:"Text",topic:"AI",industry:"Technology",date:"2025",link:"https://www.bain.com/insights/state-of-the-art-of-agentic-ai-transformation-technology-report-2025/"},
+{brand:"Bain",name:"M&A Financial Services 2025",type:"Research Report",medium:"Text",topic:"M&A",industry:"Financial Services",date:"2025",link:"https://www.bain.com/insights/financial-services-m-and-a-report-2025/"},
+{brand:"Bain",name:"Finding New Longevity for Luxury",type:"Research Report",medium:"Text",topic:"Luxury",industry:"Retail",date:"2025",link:"https://www.bain.com/insights/finding-a-new-longevity-for-luxury/"},
+{brand:"Bain",name:"M&A Energy & Natural Resources",type:"Research Report",medium:"Text",topic:"M&A",industry:"Energy",date:"2025",link:"https://www.bain.com/insights/energy-and-natural-resources-m-and-a-report-2025/"},
+{brand:"Bain",name:"Consumer Products 2025: Gen AI",type:"Research Report",medium:"Text",topic:"Consumer",industry:"Retail",date:"2025",link:"https://www.bain.com/insights/consumer-products-report-2025-reclaiming-relevance-in-the-gen-ai-era/"},
+{brand:"Bain",name:"Consumer Products Report 2024",type:"Research Report",medium:"Text",topic:"Consumer",industry:"Retail",date:"2024",link:"https://www.bain.com/insights/consumer-products-report-2024-resetting-the-growth-agenda/"},
+{brand:"Bain",name:"Luxury Report 2024",type:"Research Report",medium:"Text",topic:"Luxury",industry:"Retail",date:"2024",link:"https://www.bain.com/insights/luxury-in-transition-securing-future-growth/"},
+{brand:"Bain",name:"Global Private Equity Report 2025",type:"Annual Report",medium:"Text",topic:"Private Equity",industry:"Financial Services",date:"2025",link:"https://www.bain.com/insights/topics/global-private-equity-report/"},
+{brand:"Bain",name:"Where the Deals Are 2024",type:"Interactive Report",medium:"Interactive",topic:"M&A",industry:"Cross-industry",date:"Feb 2025",link:"https://www.bain.com/insights/where-the-deals-are-2024-top-ma-markets-m-and-a-report-2025-interactive/"},
+{brand:"Bain",name:"Customer Confidential Podcast",type:"Podcast Series",medium:"Audio",topic:"Customer Experience",industry:"Cross-industry",date:"Ongoing",link:"https://www.netpromotersystem.com/podcast/"},
+{brand:"Bain",name:"NPS Prism U.S. Benchmarks 2024",type:"Research Report",medium:"Text",topic:"Customer Experience",industry:"Cross-industry",date:"Feb 2024",link:"https://www.bain.com/consulting-services/customer-strategy-and-marketing/nps-prism/"},
+{brand:"BCG",name:"Agenda for Boards 2024",type:"Point of View",medium:"Text",topic:"Governance",industry:"Cross-industry",date:"2024",link:"https://www.bcg.com/publications/2024/expanding-agenda-for-boards-of-directors"},
+{brand:"BCG",name:"Future Is a State of Mind",type:"Point of View",medium:"Text",topic:"Leadership",industry:"Cross-industry",date:"May 2024",link:"https://www.bcg.com/publications/2024/for-business-leaders-the-future-is-a-state-of-mind"},
+{brand:"BCG",name:"Future Work Opportunities",type:"Research Article",medium:"Text",topic:"Future of Work",industry:"Cross-industry",date:"Apr 2024",link:"https://www.bcg.com/publications/2024/foreseeing-future-work-opportunities"},
+{brand:"BCG",name:"Climate Adaptation Framework",type:"Research Report",medium:"Text",topic:"Climate",industry:"Cross-industry",date:"Sep 2024",link:"https://www.bcg.com/publications/2024/new-framework-for-climate-adaptation-and-resilience"},
+{brand:"BCG",name:"Energy Transition Post-Elections",type:"Point of View",medium:"Text",topic:"Energy",industry:"Energy",date:"Apr 2025",link:"https://www.bcg.com/publications/2025/after-global-elections-next-energy-transition"},
+{brand:"BCG",name:"Sustainable Business Models",type:"Research Article",medium:"Text",topic:"Sustainability",industry:"Cross-industry",date:"Jun 2025",link:"https://www.bcg.com/publications/2025/sustainable-business-model-innovation"},
+{brand:"BCG",name:"Innovation Systems Reboot",type:"Research Report",medium:"Text",topic:"Innovation",industry:"Cross-industry",date:"2024",link:"https://www.bcg.com/publications/2024/innovation-systems-need-a-reboot"},
+{brand:"BCG",name:"Ten Forces Reshaping Business",type:"Research Report",medium:"Text",topic:"Megatrends",industry:"Cross-industry",date:"Oct 2025",link:"https://www.bcg.com/publications/2025/ten-forces-reshaping-global-business"},
+{brand:"BCG",name:"Forests & Carbon Markets",type:"Research Article",medium:"Text",topic:"Climate",industry:"Energy",date:"May 2025",link:"https://www.bcg.com/publications/2025/how-forests-can-revitalize-carbon-markets"},
+{brand:"BCG",name:"Black Friday 2024: GenAI",type:"Research Article",medium:"Text",topic:"AI/Consumer",industry:"Retail",date:"Nov 2024",link:"https://www.bcg.com/publications/2024/black-friday-genai-helps-consumers-find-bargains"},
+{brand:"BCG",name:"M&A Outlook 2025",type:"Research Report",medium:"Text",topic:"M&A",industry:"Cross-industry",date:"2025",link:"https://www.bcg.com/publications/2025/m-and-a-outlook-2025-expectations-high"},
+{brand:"BCG",name:"Five CEO Dynamics 2025",type:"Point of View",medium:"Text",topic:"CEO Agenda",industry:"Cross-industry",date:"Nov 2025",link:"https://www.bcg.com/publications/2025/five-dynamics-that-will-test-ceos-in-2025"},
+{brand:"BCG",name:"CEO Guide to Growth 2026",type:"Point of View",medium:"Text",topic:"Growth",industry:"Cross-industry",date:"Jan 2026",link:"https://www.bcg.com/publications/2026/the-ceos-guide-to-growth-seizing-opportunity"},
+{brand:"BCG",name:"Navigating Consumer Reset",type:"Research Report",medium:"Text",topic:"Consumer",industry:"Retail",date:"Nov 2025",link:"https://www.bcg.com/publications/2025/navigating-consumer-reset-five-imperatives"},
+{brand:"BCG",name:"Investor Perspectives Q1-Q2 2025",type:"Research Report",medium:"Text/PDF",topic:"Investment",industry:"Financial Services",date:"2025",link:"https://web-assets.bcg.com/68/f5/38505728437f97c21851e5a9b54a/the-bcg-investor-perspectives-series-pdf-april-2025.pdf"},
+{brand:"BCG",name:"Power Moves: AI & Climate",type:"Research Article",medium:"Text",topic:"AI/Climate",industry:"Cross-industry",date:"Apr 2024",link:"https://www.bcg.com/publications/2024/ceos-achieving-ai-and-climate-goals"},
+{brand:"BCG",name:"AI's Thirst for Water",type:"Research Article",medium:"Text",topic:"AI/Sustainability",industry:"Technology",date:"Apr 2024",link:"https://www.bcg.com/publications/2024/how-to-manage-ai-thirst-for-water"},
+{brand:"BCG",name:"AI Maturity Matrix",type:"Research Report",medium:"Text",topic:"AI",industry:"Cross-industry",date:"2024",link:"https://www.bcg.com/publications/2024/which-economies-are-ready-for-ai"},
+{brand:"BCG",name:"AI Playbook for Renewables",type:"Research Report",medium:"Text",topic:"AI/Energy",industry:"Energy",date:"2025",link:"https://www.bcg.com/publications/2025/ai-in-energy-new-strategic-playbook"},
+{brand:"BCG",name:"Imagine This... Podcast",type:"Podcast Series",medium:"Audio",topic:"Future Scenarios",industry:"Cross-industry",date:"Ongoing",link:"https://www.bcg.com/featured-insights/podcasts/imagine-this"},
+{brand:"BCG",name:"Reskilling in AI Age",type:"Research Report",medium:"Text",topic:"Workforce/AI",industry:"Cross-industry",date:"2024",link:"https://bcghendersoninstitute.com/"},
+{brand:"Strategy&",name:"South Africa Outlook 2025",type:"Research Report",medium:"Text",topic:"Economics",industry:"Cross-industry",date:"2025",link:"https://www.strategyand.pwc.com/a1/en/insights/south-africa-economic-outlook.html"},
+{brand:"Strategy&",name:"MENA Media Outlook 2024-28",type:"Research Report",medium:"Text",topic:"Media",industry:"Media",date:"2024",link:"https://www.strategyand.pwc.com/m1/en/strategic-foresight/sector-strategies/media/mena-media-outlook.html"},
+{brand:"Strategy&",name:"Nigeria Outlook 2026",type:"Research Report",medium:"Text",topic:"Economics",industry:"Cross-industry",date:"2026",link:"https://www.strategyand.pwc.com/a1/en/insights/nigeria-economic-outlook.html"},
+{brand:"Strategy&",name:"Future of Retail",type:"Point of View",medium:"Text",topic:"Retail",industry:"Retail",date:"2024",link:"https://www.strategyand.pwc.com/m1/en/strategic-foresight/sector-strategies/consumer-retail-industry/future-of-retail.html"},
+{brand:"Strategy&",name:"Industry Trends Collection",type:"Research Collection",medium:"Text",topic:"Various",industry:"Cross-industry",date:"Ongoing",link:"https://www.strategyand.pwc.com/gx/en/insights/industry-trends.html"},
+{brand:"PwC",name:"28th Global CEO Survey 2025",type:"Survey/Research",medium:"Text",topic:"CEO Outlook",industry:"Cross-industry",date:"Jan 2025",link:"https://www.pwc.com/gx/en/news-room/press-releases/2025/pwc-2025-global-ceo-survey.html"},
+{brand:"PwC",name:"27th Global CEO Survey 2024",type:"Survey/Research",medium:"Text/PDF",topic:"CEO Outlook",industry:"Cross-industry",date:"2024",link:"https://www.pwc.com/gx/en/ceo-survey/2024/download/27th-ceo-survey.pdf"},
+{brand:"PwC",name:"Global Annual Review 2025",type:"Annual Report",medium:"Text",topic:"Firm Performance",industry:"Cross-industry",date:"2025",link:"https://www.pwc.com/gx/en/about/global-annual-review.html"},
+{brand:"PwC",name:"Voice of Consumer 2024",type:"Survey/Research",medium:"Text",topic:"Consumer",industry:"Retail",date:"2024",link:"https://www.pwc.com/gx/en/issues/c-suite-insights/voice-of-the-consumer-survey/2024.html"},
+{brand:"PwC",name:"Election 2024 Pulse Survey",type:"Survey/Research",medium:"Text",topic:"Political Risk",industry:"Cross-industry",date:"Oct 2024",link:"https://www.pwc.com/us/en/library/pulse-survey/executive-insights-election-2024.html"},
+{brand:"PwC",name:"Transformative Leadership",type:"Point of View",medium:"Text",topic:"Leadership",industry:"Cross-industry",date:"Feb 2024",link:"https://www.pwc.com/gx/en/issues/transformation/transformative-leadership-for-extraordinary-times.html"},
+{brand:"PwC",name:"Leaders Solving for Tomorrow",type:"Research/Program",medium:"Text",topic:"Leadership",industry:"Cross-industry",date:"2025",link:"https://www.pwc.com/gx/en/services/workforce/leadership/leaders-solving-for-tomorrow.html"},
+{brand:"PwC",name:"Transformation Leader 2025",type:"Point of View",medium:"Text",topic:"Transformation",industry:"Cross-industry",date:"2025",link:"https://www.pwc.com/us/en/executive-leadership-hub/transformation-leader.html"},
+{brand:"PwC",name:"Value in Motion Guide",type:"Research Report",medium:"Text",topic:"Business Model",industry:"Cross-industry",date:"2025",link:"https://www.pwc.com/gx/en/issues/value-in-motion/leader-guide-value-in-motion.html"},
+{brand:"PwC",name:"The Leadership Agenda",type:"Research Hub",medium:"Text",topic:"Leadership",industry:"Cross-industry",date:"Ongoing",link:"https://www.pwc.com/gx/en/issues/c-suite-insights/the-leadership-agenda.html"},
+{brand:"PwC",name:"Global Investor Survey 2024",type:"Survey/Research",medium:"Text/Podcast",topic:"Investment",industry:"Financial Services",date:"2024",link:"https://viewpoint.pwc.com/dt/us/en/pwc/podcasts/podcasts_US/pwcsglobalinvestorsurvey2025.html"},
+{brand:"EY",name:"Cybersecurity Value Creation",type:"Research Report",medium:"Text",topic:"Cybersecurity",industry:"Technology",date:"Oct 2025",link:"https://www.ey.com/en_gl/insights/consulting/how-can-cybersecurity-go-beyond-value-protection-to-value-creation"},
+{brand:"EY",name:"Global Economic Outlook 2025",type:"Research Report",medium:"Text",topic:"Economics",industry:"Cross-industry",date:"Dec 2025",link:"https://www.ey.com/en_us/insights/strategy/global-economic-outlook"},
+{brand:"EY",name:"M&A Activity Dec 2025",type:"Research Report",medium:"Text",topic:"M&A",industry:"Cross-industry",date:"Dec 2025",link:"https://www.ey.com/en_us/insights/mergers-acquisitions/m-and-a-activity-report"},
+{brand:"EY",name:"Federal/State Trends 2024",type:"Survey/Research",medium:"Text",topic:"Government",industry:"Public Sector",date:"Jun 2024",link:"https://www.ey.com/en_us/insights/government-public-sector/2024-ey-federal-and-state-and-local-trends-survey"},
+{brand:"EY",name:"Productivity Reset",type:"Point of View",medium:"Text",topic:"Productivity",industry:"Cross-industry",date:"2025",link:"https://www.ey.com/en_gl/megatrends/how-the-productivity-reset-will-redefine-value"},
+{brand:"EY",name:"Immigration Trends Q1 2025",type:"Research Report",medium:"Text",topic:"Talent",industry:"Cross-industry",date:"Apr 2025",link:"https://www.ey.com/en_ca/insights/law/global-immigration-trends-and-highlights-january-march-2025"},
+{brand:"EY",name:"Tax Policy Outlook 2025",type:"Research Report",medium:"Text",topic:"Tax",industry:"Cross-industry",date:"Apr 2025",link:"https://www.ey.com/en_gl/insights/tax/tax-policy-and-controversy-outlook"},
+{brand:"EY",name:"US IPO Trends 2025",type:"Research Report",medium:"Text",topic:"IPO",industry:"Financial Services",date:"Jan 2026",link:"https://www.ey.com/en_us/insights/ipo/ipo-market-trends"},
+{brand:"EY",name:"Supply Chain Update",type:"Research Report",medium:"Text",topic:"Supply Chain",industry:"Cross-industry",date:"Jul 2025",link:"https://www.ey.com/en_us/ey-center-for-executive-leadership/supply-chain-quarterly-update"},
+{brand:"EY",name:"Future Consumer Index 15",type:"Survey/Research",medium:"Text",topic:"Consumer",industry:"Retail",date:"2025",link:"https://www.ey.com/en_gl/future-consumer-index"},
+{brand:"EY",name:"Consumer Products 2025",type:"Research Report",medium:"Text",topic:"Consumer",industry:"Retail",date:"2025",link:"https://www.ey.com/en_gl/state-of-consumer-products-report"},
+{brand:"EY",name:"Megatrends 2026",type:"Research Report",medium:"Text",topic:"Megatrends",industry:"Cross-industry",date:"2025",link:"https://www.ey.com/en_uk/megatrends"},
+{brand:"EY",name:"Media Trends 2025",type:"Point of View",medium:"Text",topic:"Media",industry:"Media",date:"2025",link:"https://www.ey.com/en_us/insights/tmt/five-media-and-entertainment-trends-to-watch-in-2025"},
+{brand:"EY-Parthenon",name:"CEO Outlook 2026",type:"Survey/Research",medium:"Text",topic:"CEO Strategy",industry:"Cross-industry",date:"2026",link:"https://www.ey.com/en_gl/strategy"},
+{brand:"EY-Parthenon",name:"CEO Survey Sep 2025",type:"Survey/Research",medium:"Text",topic:"CEO Strategy",industry:"Cross-industry",date:"Sep 2025",link:"https://www.ey.com/en_tw/ceo/ceo-outlook-global-report"},
+{brand:"EY-Parthenon",name:"Risk Transformation 2025",type:"Research Report",medium:"Text",topic:"Risk",industry:"Cross-industry",date:"2025",link:"https://www.ey.com/en_gl/strategy"},
+{brand:"EY-Parthenon",name:"Geostrategic Analysis Dec 2025",type:"Research Report",medium:"Text",topic:"Geopolitics",industry:"Cross-industry",date:"Dec 2025",link:"https://www.ey.com/en_gl/strategy"},
+{brand:"EY-Parthenon",name:"Global Integrity Report 2024",type:"Research Report",medium:"Text",topic:"Integrity",industry:"Cross-industry",date:"2024",link:"https://www.ey.com/en_gl/strategy"},
+{brand:"Deloitte",name:"Digital Media Trends 2025",type:"Research Report",medium:"Text",topic:"Digital Media",industry:"Media",date:"2025",link:"https://www.deloitte.com/us/en/insights/industry/technology/digital-media-trends-consumption-habits-survey/2025.html"},
+{brand:"Deloitte",name:"Human Capital Trends 2025",type:"Research Report",medium:"Text",topic:"HR/Workforce",industry:"Cross-industry",date:"2025",link:"https://www2.deloitte.com/us/en/insights/focus/human-capital-trends.html"},
+{brand:"Deloitte",name:"Tech Trends 2025",type:"Annual Report",medium:"Text",topic:"Technology",industry:"Technology",date:"2025",link:"https://www2.deloitte.com/us/en/insights/focus/tech-trends.html"},
+{brand:"Deloitte",name:"Tech Trends 2024",type:"Annual Report",medium:"Text/PDF",topic:"Technology",industry:"Technology",date:"2024",link:"https://www.deloitte.com/content/dam/insights/articles/2024/us176403_tech-trends-2024/di-tech-trends-2024.pdf"},
+{brand:"Deloitte",name:"US Economic Forecast Q1 2025",type:"Research Report",medium:"Text",topic:"Economics",industry:"Cross-industry",date:"Q1 2025",link:"https://www.deloitte.com/us/en/insights/topics/economy/us-economic-forecast/2025-q1.html"},
+{brand:"Deloitte",name:"TMT Predictions 2025",type:"Research Report",medium:"Text",topic:"TMT",industry:"TMT",date:"2025",link:"https://www.deloitte.com/us/en/insights/industry/technology/technology-media-and-telecom-predictions/2025/tmt-predictions-introduction.html"},
+{brand:"Deloitte",name:"Investment Mgmt Outlook 2025",type:"Research Report",medium:"Text",topic:"Investment",industry:"Financial Services",date:"2025",link:"https://www.deloitte.com/us/en/insights/industry/financial-services/financial-services-industry-outlooks/investment-management-industry-outlook-2025.html"},
+{brand:"Deloitte",name:"CFO Signals Q4 2024",type:"Survey/Research",medium:"Text",topic:"CFO Outlook",industry:"Cross-industry",date:"Q4 2024",link:"https://www2.deloitte.com/us/en/insights/topics/strategy/4q-2024-cfo-signals-survey.html"},
+{brand:"Deloitte",name:"CFO Signals Q1 2025",type:"Survey/Research",medium:"Text",topic:"CFO Outlook",industry:"Cross-industry",date:"Q1 2025",link:"https://www.deloitte.com/us/en/insights/topics/business-strategy-growth/1q-2025-cfo-signals-survey.html"},
+{brand:"Deloitte",name:"European CFO Survey Fall 2024",type:"Survey/Research",medium:"Text",topic:"CFO Outlook",industry:"Cross-industry",date:"Fall 2024",link:"https://www2.deloitte.com/us/en/insights/topics/strategy/european-cfo-survey-fall-edition.html"},
+{brand:"Deloitte",name:"Life Sciences Outlook 2025",type:"Research Report",medium:"Text",topic:"Life Sciences",industry:"Healthcare",date:"2025",link:"https://www.deloitte.com/us/en/insights/industry/health-care/life-sciences-and-health-care-industry-outlooks/2025-life-sciences-executive-outlook.html"},
+{brand:"Deloitte",name:"US Health Care Outlook 2025",type:"Research Report",medium:"Text",topic:"Healthcare",industry:"Healthcare",date:"2025",link:"https://www.deloitte.com/us/en/insights/industry/health-care/life-sciences-and-health-care-industry-outlooks/2025-us-health-care-executive-outlook.html"},
+{brand:"Deloitte",name:"Global Health Care Outlook 2025",type:"Research Report",medium:"Text",topic:"Healthcare",industry:"Healthcare",date:"2025",link:"https://www.deloitte.com/us/en/insights/industry/health-care/life-sciences-and-health-care-industry-outlooks/2025-global-health-care-executive-outlook.html"},
+{brand:"Deloitte",name:"Financial Services Predictions 2025",type:"Research Report",medium:"Text",topic:"Financial Services",industry:"Financial Services",date:"Apr 2025",link:"https://www.deloitte.com/us/en/about/press-room/deloitte-releases-2025-financial-services-industry-predictions-report.html"},
+{brand:"Deloitte Monitor",name:"C-suite AI Leadership",type:"Research Article",medium:"Text",topic:"AI/Leadership",industry:"Cross-industry",date:"2025",link:"https://www.deloitte.com/us/en/insights/topics/digital-transformation/c-suite-leadership-ai-returns.html"},
+{brand:"Deloitte Monitor",name:"Five Leadership Choices",type:"Point of View",medium:"Text",topic:"Digital Operating Models",industry:"Cross-industry",date:"2025",link:"https://www.deloitte.com/us/en/insights/topics/business-strategy-growth/digital-operating-models.html"},
+{brand:"Deloitte Monitor",name:"CTO Study 2025",type:"Research Report",medium:"Text",topic:"Transformation",industry:"Cross-industry",date:"2025",link:"https://www.deloitte.com/global/en/services/consulting/services/monitor-deloitte.html"},
+{brand:"Deloitte Monitor",name:"MarginPLUS 2025",type:"Research Report",medium:"Text",topic:"Growth/Resilience",industry:"Cross-industry",date:"2025",link:"https://www.deloitte.com/global/en/services/consulting/services/monitor-deloitte.html"},
+{brand:"Oliver Wyman",name:"Davos Takeaways 2025",type:"Point of View",medium:"Text",topic:"Global Economy",industry:"Cross-industry",date:"Jan 2025",link:"https://www.oliverwyman.com/our-expertise/insights/2025/jan/ceo-takeaway-insights-davos-2025.html"},
+{brand:"Oliver Wyman",name:"Global Risks Report 2024",type:"Research Report",medium:"Text",topic:"Global Risk",industry:"Cross-industry",date:"Jan 2024",link:"https://www.oliverwyman.com/our-expertise/insights/2024/jan/global-risk-report-2024.html"},
+{brand:"Oliver Wyman",name:"Davos Takeaways 2024",type:"Point of View",medium:"Text",topic:"Global Economy/AI",industry:"Cross-industry",date:"Jan 2024",link:"https://www.oliverwyman.com/our-expertise/insights/2024/jan/ceo-takeaway-insights-davos-2024.html"},
+{brand:"Oliver Wyman",name:"European Industrial Goods 2025",type:"Research Report",medium:"Text",topic:"Industrial Goods",industry:"Manufacturing",date:"Jul 2025",link:"https://www.oliverwyman.com/our-expertise/insights/2025/jul/state-of-the-european-industrial-goods-sector-key-analysis.html"},
+{brand:"Oliver Wyman",name:"Network Adequacy Prep",type:"Point of View",medium:"Text",topic:"Healthcare Policy",industry:"Healthcare",date:"Feb 2024",link:"https://www.oliverwyman.com/our-expertise/insights/2024/feb/three-ways-to-prepare-network-adequacy-requirements.html"},
+{brand:"Oliver Wyman",name:"European Industrial Goods 2024",type:"Research Report",medium:"Text",topic:"Industrial Goods",industry:"Manufacturing",date:"Sep 2024",link:"https://www.oliverwyman.com/our-expertise/insights/2024/sep/the-state-of-the-european-industrial-goods-sector-2024.html"},
+{brand:"Oliver Wyman",name:"Green Transition Index 2024",type:"Research Report",medium:"Text",topic:"Sustainability",industry:"Cross-industry",date:"2024",link:"https://www.oliverwyman.com/our-expertise/insights/green-transition-index.html"},
+{brand:"Oliver Wyman",name:"CRO Outlook Survey 2024",type:"Survey/Research",medium:"Text",topic:"Risk Management",industry:"Financial Services",date:"2024",link:"https://www.rmahq.org/survey-reports/7-key-takeaways-from-the-rma-and-oliver-wyman-2024-cro-outlook-survey/"},
+{brand:"Oliver Wyman",name:"Wealth Management Outlook 2025",type:"Research Report",medium:"Text",topic:"Wealth Management",industry:"Financial Services",date:"2025",link:"https://www.oliverwyman.com/our-expertise/industries/financial-services.html"},
+{brand:"Roland Berger",name:"Battery Monitor 2024/2025",type:"Research Report",medium:"Text",topic:"EV/Battery",industry:"Automotive",date:"2024-25",link:"https://www.rolandberger.com/en/Insights/Publications/Battery-Monitor-2024-2025-A-turbulent-year-and-outlook-for-value-chain-players.html"},
+{brand:"Roland Berger",name:"Chemicals Winners 2024-2025",type:"Research Report",medium:"Text",topic:"Chemicals",industry:"Chemicals",date:"2024-25",link:"https://www.rolandberger.com/en/Insights/Publications/Chemicals-Winners-2024-2025-Another-year-of-uncertainty.html"},
+{brand:"Roland Berger",name:"China Trends Foresight 2025",type:"Research Report",medium:"Text",topic:"China Market",industry:"Cross-industry",date:"2025",link:"https://www.rolandberger.com/en/Insights/Publications/Foresight-2025-Roland-Berger-China-Annual-Trends-Report.html"},
+{brand:"Roland Berger",name:"IT Study 2024 Part 2",type:"Research Report",medium:"Text",topic:"IT Strategy",industry:"Technology",date:"Feb 2025",link:"https://www.rolandberger.com/en/Insights/Publications/IT-study-2024-part-2-Less-costs-more-value.html"},
+{brand:"Roland Berger",name:"European PE Outlook 2025",type:"Research Report",medium:"Text",topic:"Private Equity",industry:"Financial Services",date:"2025",link:"https://www.rolandberger.com/en/Insights/Publications/Tension-builds-Resetting-the-clock-on-the-PE-cycle.html"},
+{brand:"Roland Berger",name:"Innovation Indicator 2025",type:"Research Report",medium:"Text",topic:"Innovation",industry:"Cross-industry",date:"2025",link:"https://www.rolandberger.com/en/Insights/Publications/Innovation-Indicator-2025.html"},
+{brand:"Roland Berger",name:"Infrastructure Outlook 2025",type:"Research Report",medium:"Text",topic:"Infrastructure",industry:"Infrastructure",date:"2025",link:"https://www.rolandberger.com/en/Insights/Publications/Infrastructure-investment-outlook-2025.html"},
+{brand:"Roland Berger",name:"IT Study 2024",type:"Research Report",medium:"Text",topic:"IT Strategy",industry:"Technology",date:"2024",link:"https://www.rolandberger.com/en/Insights/Publications/IT-study-2024-Trends-challenges-and-implications.html"},
+{brand:"Roland Berger",name:"EV Charging Index 2025",type:"Research Report",medium:"Text",topic:"EV Infrastructure",industry:"Automotive",date:"2025",link:"https://www.rolandberger.com/en/Insights/Publications/EV-Charging-Index-2025-Steady-progress.html"},
+{brand:"Roland Berger",name:"Power Tools Industry Report",type:"Research Report",medium:"Text",topic:"Power Tools",industry:"Manufacturing",date:"2024",link:"https://www.rolandberger.com/en/Insights/Publications/Leading-the-transition-A-critical-agenda-for-power-tool-OPE-companies.html"},
+{brand:"Roland Berger",name:"Automotive Outlook 2040",type:"Research Report",medium:"Text",topic:"Automotive Future",industry:"Automotive",date:"2024",link:"https://www.rolandberger.com/en/Insights/Global-Topics/Automotive-Disruption/"},
+{brand:"Roland Berger",name:"Aerospace Supply Chain 2025",type:"Research Report",medium:"Text",topic:"Aerospace",industry:"Aerospace",date:"2025",link:"https://www.rolandberger.com/en/Insights/Publications/Aerospace-supply-chain-report-2025-Is-the-crisis-over.html"},
+{brand:"Roland Berger",name:"Smart Mobility Collection",type:"Research Collection",medium:"Text",topic:"Mobility",industry:"Automotive",date:"Ongoing",link:"https://www.rolandberger.com/en/Insights/Global-Topics/Smart-Mobility/Publications/"},
+{brand:"McKinsey",name:"State of AI 2025: Agents",type:"Research Report",medium:"Text",topic:"AI",industry:"Technology",date:"2025",link:"https://www.mckinsey.com/capabilities/quantumblack/our-insights/the-state-of-ai"},
+{brand:"McKinsey",name:"Global Private Markets Report 2025",type:"Research Report",medium:"Text/PDF",topic:"Private Markets",industry:"Financial Services",date:"2025",link:"https://www.mckinsey.com/industries/private-capital/our-insights/global-private-markets-report"},
+{brand:"McKinsey",name:"Global Banking Annual Review 2025",type:"Research Report",medium:"Text",topic:"Banking",industry:"Financial Services",date:"2025",link:"https://www.mckinsey.com/industries/financial-services/our-insights/global-banking-annual-review"},
+{brand:"McKinsey",name:"State of Energy Organizations 2024",type:"Research Report",medium:"Text/PDF",topic:"Energy/Organization",industry:"Energy",date:"2024",link:"https://www.mckinsey.com/industries/oil-and-gas/our-insights/the-state-of-energy-organizations-2024"},
+{brand:"McKinsey",name:"Healthcare Industry Trends 2025",type:"Research Report",medium:"Text",topic:"Healthcare",industry:"Healthcare",date:"2025",link:"https://www.mckinsey.com/industries/healthcare/our-insights/mckinsey-perspectives-on-healthcare-industry-trends-and-the-year-ahead"},
+{brand:"McKinsey",name:"Gen AI Reshaping Supply Chains",type:"Research Report",medium:"Text",topic:"AI/Supply Chain",industry:"Cross-industry",date:"2024",link:"https://www.mckinsey.com/capabilities/operations/our-insights/beyond-automation-how-gen-ai-is-reshaping-supply-chains"},
+{brand:"Bain",name:"Global Healthcare PE Report 2026",type:"Research Report",medium:"Text",topic:"Healthcare PE",industry:"Healthcare",date:"2026",link:"https://www.bain.com/insights/topics/global-healthcare-private-equity-report/"},
+{brand:"Bain",name:"Global Healthcare PE Report 2025",type:"Research Report",medium:"Text/PDF",topic:"Healthcare PE",industry:"Healthcare",date:"2025",link:"https://www.bain.com/insights/year-in-review-and-outlook-global-healthcare-private-equity-report-2025/"},
+{brand:"Bain",name:"PE Midyear Report 2025",type:"Research Report",medium:"Text",topic:"Private Equity",industry:"Financial Services",date:"Mid-2025",link:"https://www.bain.com/insights/private-equity-midyear-report-2025/"},
+{brand:"Bain",name:"CEO Sustainability Guide 2025",type:"Research Report",medium:"Text",topic:"Sustainability/PE",industry:"Cross-industry",date:"2025",link:"https://www.bain.com/insights/decarbonization-that-works-five-key-actions-in-private-equity-ceo-sustainability-guide-2025/"},
+{brand:"BCG",name:"Most Innovative Companies 2025",type:"Annual Report",medium:"Text/PDF",topic:"Innovation",industry:"Cross-industry",date:"2025",link:"https://www.bcg.com/publications/most-innovative-companies-the-collection"},
+{brand:"BCG",name:"Value Creators Rankings 2024",type:"Annual Report",medium:"Text",topic:"TSR",industry:"Cross-industry",date:"2024",link:"https://www.bcg.com/publications/2024/annual-value-creators-rankings"},
+{brand:"BCG",name:"Value Creators Rankings 2025",type:"Annual Report",medium:"Text",topic:"TSR",industry:"Cross-industry",date:"2025",link:"https://www.bcg.com/publications/2025/value-creators-next-after-decade-of-growth"},
+{brand:"BCG",name:"Global Asset Management 2025",type:"Research Report",medium:"Text/PDF",topic:"Asset Management",industry:"Financial Services",date:"Apr 2025",link:"https://www.bcg.com/press/29april2025-global-asset-management-record-high-critical-turning-point"},
+{brand:"BCG",name:"Global Wealth Report 2024",type:"Annual Report",medium:"Text/PDF",topic:"Wealth Management",industry:"Financial Services",date:"Jul 2024",link:"https://www.bcg.com/publications/2024/global-wealth-report-the-gen-ai-era-unfolds"},
+{brand:"BCG",name:"Global Wealth Report 2025",type:"Annual Report",medium:"Text/PDF",topic:"Wealth Management",industry:"Financial Services",date:"Jun 2025",link:"https://www.bcg.com/publications/2025/global-wealth-report-2025-rethinking-rules-for-growth"},
+{brand:"BCG",name:"CO2 AI Carbon Survey 2024",type:"Survey/Research",medium:"Text",topic:"Sustainability/AI",industry:"Cross-industry",date:"2024",link:"https://co2ai.com/carbon-survey-2024"},
+{brand:"Deloitte",name:"Global Powers of Retailing 2025",type:"Research Report",medium:"Text",topic:"Retail",industry:"Retail",date:"2025",link:"https://www.deloitte.com/us/en/Industries/retail/research/global-powers-of-retailing.html"},
+{brand:"Deloitte",name:"Global Retail Outlook 2024",type:"Survey/Research",medium:"Text",topic:"Retail",industry:"Retail",date:"2024",link:"https://www.deloitte.com/global/en/Industries/consumer/analysis/global-retail-outlook.html"},
+{brand:"Deloitte",name:"Gen Z Millennial Survey 2024",type:"Survey/Research",medium:"Text",topic:"Gen Z/Workforce",industry:"Cross-industry",date:"2024",link:"https://www.deloitte.com/us/en/insights/topics/talent/deloitte-gen-z-millennial-survey.html"},
+{brand:"Deloitte",name:"Gen Z Millennial Survey 2025",type:"Survey/Research",medium:"Text",topic:"Gen Z/Workforce",industry:"Cross-industry",date:"May 2025",link:"https://www.deloitte.com/us/en/insights/topics/talent/2025-gen-z-millennial-survey.html"},
+{brand:"Deloitte",name:"CxO Sustainability Report 2024",type:"Survey/Research",medium:"Text",topic:"Sustainability/CxO",industry:"Cross-industry",date:"2024",link:"https://www.deloitte.com/global/en/issues/climate/cxo-sustainability-report.html"},
+{brand:"PwC",name:"Entertainment Media Outlook 2024-28",type:"Research Report",medium:"Text",topic:"Media/Entertainment",industry:"Media",date:"2024",link:"https://www.pwc.com/gx/en/news-room/press-releases/2024/pwc-global-entertainment-and-media-outlook-2024-28.html"},
+{brand:"PwC",name:"Entertainment Media Outlook 2025-29",type:"Research Report",medium:"Text",topic:"Media/Entertainment",industry:"Media",date:"2025",link:"https://www.pwc.com/gx/en/news-room/press-releases/2025/pwc-global-entertainment-media-outlook.html"},
+{brand:"EY",name:"Work Reimagined Survey 2024",type:"Survey/Research",medium:"Text",topic:"Future of Work",industry:"Cross-industry",date:"2024",link:"https://www.ey.com/en_gl/workforce/work-reimagined-survey"},
+{brand:"EY",name:"CEO Imperative Series 2024",type:"Survey/Research",medium:"Text",topic:"CEO Strategy",industry:"Cross-industry",date:"2024",link:"https://www.ey.com/en_gl/ceo/ceos-juggle-transformation-priorities"},
+{brand:"Roland Berger",name:"Automotive Supplier Study 2025",type:"Research Report",medium:"Text",topic:"Automotive Suppliers",industry:"Automotive",date:"2025",link:"https://www.rolandberger.com/en/Insights/Publications/Global-Automotive-Supplier-Study-2025.html"},
+{brand:"Roland Berger",name:"Capital Goods Winners 2024",type:"Research Report",medium:"Text",topic:"Capital Goods",industry:"Manufacturing",date:"2024",link:"https://www.rolandberger.com/en/Insights/Publications/Capital-goods-players-outperform-expectations-in-a-challenging-year.html"},
+{brand:"Roland Berger",name:"Offshore Wind Study",type:"Research Report",medium:"Text",topic:"Wind Energy",industry:"Energy",date:"Nov 2024",link:"https://www.rolandberger.com/en/Insights/Publications/Standard-beats-size-in-Europe-s-offshore-wind.html"}
+];
+
+const brandColors = {'McKinsey':'#00a0dc','Bain':'#cc0000','BCG':'#008536','Strategy&':'#dc6900','PwC':'#dc6900','EY':'#ffe600','EY-Parthenon':'#ffd700','Deloitte':'#86bc25','Deloitte Monitor':'#6ba023','Oliver Wyman':'#00205b','Roland Berger':'#003055'};
+
+// Populate filter dropdowns
+const brands = [...new Set(data.map(d => d.brand))].sort();
+const types = [...new Set(data.map(d => d.type))].sort();
+const industries = [...new Set(data.map(d => d.industry))].sort();
+brands.forEach(b => document.getElementById('brandFilter').innerHTML += `<option value="${b}">${b}</option>`);
+types.forEach(t => document.getElementById('typeFilter').innerHTML += `<option value="${t}">${t}</option>`);
+industries.forEach(i => document.getElementById('industryFilter').innerHTML += `<option value="${i}">${i}</option>`);
+
+// Count functions
+const countBy = (arr, key) => arr.reduce((acc, item) => { acc[item[key]] = (acc[item[key]] || 0) + 1; return acc; }, {});
+const brandCounts = countBy(data, 'brand');
+const typeCounts = countBy(data, 'type');
+const industryCounts = countBy(data, 'industry');
+const mediumCounts = countBy(data, 'medium');
+
+// Charts
+new Chart(document.getElementById('brandChart'), {type:'bar',data:{labels:Object.keys(brandCounts),datasets:[{data:Object.values(brandCounts),backgroundColor:Object.keys(brandCounts).map(b=>brandColors[b]||'#666'),borderRadius:4}]},options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('typeChart'), {type:'doughnut',data:{labels:Object.keys(typeCounts).slice(0,8),datasets:[{data:Object.values(typeCounts).slice(0,8),backgroundColor:['#1a1a2e','#16213e','#0f3460','#e94560','#533483','#4a6fa5','#166d67','#00818a']}]},options:{plugins:{legend:{position:'right',labels:{boxWidth:12,padding:6,font:{size:10}}}}}});
+
+const topInd = Object.entries(industryCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+new Chart(document.getElementById('industryChart'), {type:'bar',data:{labels:topInd.map(i=>i[0]),datasets:[{data:topInd.map(i=>i[1]),backgroundColor:'#1a1a2e',borderRadius:4}]},options:{plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{display:false}}}}});
+
+new Chart(document.getElementById('mediumChart'), {type:'pie',data:{labels:Object.keys(mediumCounts),datasets:[{data:Object.values(mediumCounts),backgroundColor:['#1a1a2e','#9c27b0','#f44336','#2196f3','#4caf50']}]},options:{plugins:{legend:{position:'right',labels:{boxWidth:12,padding:6}}}}});
+
+function getBrandClass(brand) {
+    const map = {'McKinsey':'mckinsey','Bain':'bain','BCG':'bcg','Strategy&':'strategy','PwC':'pwc','EY':'ey','EY-Parthenon':'eyparthe','Deloitte':'deloitte','Deloitte Monitor':'deloitte','Oliver Wyman':'oliver','Roland Berger':'roland'};
+    return map[brand] || 'default';
+}
+
+function getMediumBadge(medium) {
+    if (medium === 'Audio') return '<span class="medium-badge medium-audio">Audio</span>';
+    if (medium === 'Video') return '<span class="medium-badge medium-video">Video</span>';
+    if (medium === 'Interactive') return '<span class="medium-badge medium-interactive">Interactive</span>';
+    return '';
+}
+
+function renderTable(filteredData) {
+    const tbody = document.getElementById('tableBody');
+    tbody.innerHTML = filteredData.map(item => `<tr><td><span class="brand-tag brand-${getBrandClass(item.brand)}">${item.brand}</span></td><td>${item.name}</td><td><span class="type-tag">${item.type}</span></td><td>${item.medium} ${getMediumBadge(item.medium)}</td><td>${item.industry}</td><td>${item.date}</td><td><a href="${item.link}" target="_blank">View</a></td></tr>`).join('');
+    document.getElementById('total-articles').textContent = filteredData.length;
+}
+
+renderTable(data);
+
+function applyFilters() {
+    const brandFilter = document.getElementById('brandFilter').value;
+    const typeFilter = document.getElementById('typeFilter').value;
+    const industryFilter = document.getElementById('industryFilter').value;
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const filtered = data.filter(item => {
+        return (!brandFilter || item.brand === brandFilter) &&
+               (!typeFilter || item.type === typeFilter) &&
+               (!industryFilter || item.industry === industryFilter) &&
+               (!searchTerm || item.name.toLowerCase().includes(searchTerm) || item.topic.toLowerCase().includes(searchTerm));
+    });
+    renderTable(filtered);
+}
+
+document.getElementById('brandFilter').addEventListener('change', applyFilters);
+document.getElementById('typeFilter').addEventListener('change', applyFilters);
+document.getElementById('industryFilter').addEventListener('change', applyFilters);
+document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+function exportCSV() {
+    const headers = ['Brand','Article Name','Type','Medium','Topic','Industry','Date','Link'];
+    const rows = data.map(d => [d.brand, d.name, d.type, d.medium, d.topic, d.industry, d.date, d.link].map(v => `"${v}"`).join(','));
+    const csv = [headers.join(','), ...rows].join('\n');
+    const blob = new Blob([csv], {type: 'text/csv'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'consulting_thought_leadership.csv';
+    a.click();
+}
+    </script>
+</body>
+</html>
